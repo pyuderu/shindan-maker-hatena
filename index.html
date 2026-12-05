@@ -308,9 +308,10 @@ $('#nl').innerHTML=NEWS.map(function(n){return '<a href="#"><time>'+n[0]+'</time
 /* ---- loading ---- */
 var msgs=['診断カードをシャッフル中…','はてな?を集めています…','ラッキーカラーを選んでいます…','結果ページを磨いています…','ぷよぷよを膨らませています…','前世のデータを読み込み中…'];
 var p=0,lm=$('#lm'),lp=$('#lp'),lb=$('#lb');lm.textContent=msgs[Math.floor(Math.random()*msgs.length)];
-var t0=Date.now(),D=1100,mi=0;
-(function step(){var r=Math.min(1,(Date.now()-t0)/D);p=Math.round((1-Math.pow(1-r,2))*100);lb.style.width=p+'%';lp.textContent=p+'%';
-if(Math.floor(r*3)!==mi){mi=Math.floor(r*3);lm.textContent=msgs[Math.floor(Math.random()*msgs.length)]}
+var t0=Date.now(),D=3000,mi=0;
+try{document.getElementById('rv').load()}catch(_){}
+(function step(){var r=Math.min(1,(Date.now()-t0)/D);p=Math.round((1-Math.pow(1-r,1.6))*100);lb.style.width=p+'%';lp.textContent=p+'%';
+if(Math.floor(r*6)!==mi){mi=Math.floor(r*6);lm.textContent=msgs[Math.floor(Math.random()*msgs.length)]}
 if(r<1)requestAnimationFrame(step);else{lm.textContent='準備完了!';setTimeout(function(){$('#load').classList.add('out')},180)}})();
 
 /* ---- rickroll ---- */
