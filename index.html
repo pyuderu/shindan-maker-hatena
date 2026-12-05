@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>診断メーカーはてな - 無料で作れる・遊べる診断メーカー</title>
+<meta name="description" content="診断メーカーはてなは、誰でも無料で診断を作って遊べる診断メーカーサイトです。">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--ink:#26264a;--sub:#6b6b8d;--line:#e6e6f2;--bg:#f6f5ff;--card:#fff;--b:#2f8cff;--p:#7a5cff;--pk:#ff5fb7;--y:#ffd84d;--r:18px;--sh:0 2px 0 rgba(60,60,140,.06),0 10px 28px -12px rgba(60,60,140,.28)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a,button,[data-r],input,select{cursor:pointer}
+img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px;border-radius:8px}
+/* loading */
+#load{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:linear-gradient(160deg,#e9f4ff,#fdeaff 55%,#fff6d6);transition:opacity .5s,visibility .5s}
+#load.out{opacity:0;visibility:hidden}
+.lbox{text-align:center;width:min(78vw,340px)}
+.lico{width:118px;height:118px;margin:0 auto 18px;transform-origin:50% 100%;animation:puyo .78s cubic-bezier(.3,.1,.3,1) infinite;filter:drop-shadow(0 14px 18px rgba(90,70,200,.28))}
+.lsh{width:90px;height:12px;margin:-4px auto 22px;border-radius:50%;background:rgba(80,60,180,.18);animation:sh .78s ease-in-out infinite}
+@keyframes puyo{0%{transform:translateY(0) scale(1.14,.82)}18%{transform:translateY(-6px) scale(.92,1.1)}50%{transform:translateY(-44px) scale(.94,1.08)}82%{transform:translateY(-4px) scale(1.04,.96)}100%{transform:translateY(0) scale(1.14,.82)}}
+@keyframes sh{50%{transform:scale(.55);opacity:.5}}
+.lname{font-weight:900;font-size:22px;letter-spacing:.04em}
+.lbar{height:12px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px #dcd8ff;margin:16px 0 8px;overflow:hidden}
+.lbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--b),var(--p),var(--pk));transition:width .12s}
+.lmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);font-weight:700}
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.w{width:min(1180px,100% - 32px);margin:0 auto}
+.hd{display:flex;align-items:center;gap:20px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:.02em;white-space:nowrap}
+.logo img{width:40px;height:40px;border-radius:12px;transition:transform .3s}
+.logo:hover img{transform:rotate(-8deg) scale(1.08)}
+.logo small{display:block;font-size:10px;font-weight:700;color:var(--sub);letter-spacing:.08em;line-height:1}
+nav.gn{display:flex;gap:2px;margin-left:8px}
+nav.gn a{padding:8px 12px;border-radius:99px;font-size:14px;font-weight:700;color:#444468;transition:.2s}
+nav.gn a:hover{background:#efeaff;color:var(--p)}
+.sp{flex:1}
+.hs{display:flex;align-items:center;background:var(--bg);border-radius:99px;padding:0 14px;height:40px;width:230px;border:2px solid transparent;transition:.2s}
+.hs:focus-within{border-color:var(--p);background:#fff}
+.hs input{border:0;background:none;outline:0;font:inherit;font-size:14px;width:100%;margin-left:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 20px;border-radius:99px;font-weight:800;font-size:14px;transition:transform .15s,box-shadow .2s,background .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(1px)}
+.b-line{box-shadow:inset 0 0 0 2px #d9d4ff;color:var(--p);background:#fff}.b-line:hover{background:#f3efff}
+.b-fill{color:#fff;background:linear-gradient(135deg,var(--b),var(--p));box-shadow:0 8px 18px -6px rgba(110,80,255,.6)}
+.b-pk{color:#fff;background:linear-gradient(135deg,#ff7ac8,#ff5a8a);box-shadow:0 8px 18px -6px rgba(255,80,150,.6)}
+.burger{display:none;width:40px;height:40px;border-radius:12px;background:var(--bg);font-size:20px}
+/* notice strip */
+.strip{background:#fff8d6;border-bottom:1px solid #f4e6a0;font-size:13px}
+.strip .w{display:flex;gap:10px;align-items:center;height:36px;overflow:hidden;white-space:nowrap}
+.strip b{background:var(--pk);color:#fff;border-radius:99px;padding:0 10px;font-size:11px;line-height:20px}
+.strip span{overflow:hidden;text-overflow:ellipsis}
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#35b6ff 0%,#6a8cff 38%,#b65cff 70%,#ff66b8 100%);color:#fff;padding:60px 0 84px}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero:before{width:420px;height:420px;right:-90px;top:-140px}.hero:after{width:260px;height:260px;left:-80px;bottom:-120px}
+.hg{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;position:relative;z-index:1}
+.hero h1{font-size:clamp(28px,4.4vw,50px);line-height:1.25;font-weight:900;letter-spacing:.01em;text-shadow:0 4px 0 rgba(40,20,120,.18)}
+.hero p{margin:14px 0 24px;font-size:16px;opacity:.95;max-width:520px}
+.bigs{display:flex;background:#fff;border-radius:99px;padding:6px;max-width:560px;box-shadow:0 16px 34px -12px rgba(30,10,110,.55)}
+.bigs input{flex:1;border:0;outline:0;background:none;padding:0 20px;font:inherit;font-size:16px;color:var(--ink);min-width:0}
+.bigs .btn{height:50px;padding:0 28px;font-size:16px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font-size:13px;align-items:center}
+.tags a{background:rgba(255,255,255,.2);padding:3px 13px;border-radius:99px;font-weight:700;transition:.2s}.tags a:hover{background:#fff;color:var(--p)}
+.hv{position:relative;height:300px}
+.fl{position:absolute;border-radius:22px;background:#fff;color:var(--ink);box-shadow:0 20px 38px -14px rgba(20,10,100,.55);padding:14px 16px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:10px;animation:fy 5s ease-in-out infinite}
+.fl em{font-style:normal;font-size:34px}
+.fl small{display:block;font-weight:600;color:var(--sub);font-size:11px}
+@keyframes fy{50%{transform:translateY(-12px) rotate(var(--rt,0deg))}}
+/* sections */
+main{margin-top:-44px;position:relative;z-index:2}
+section.s{margin-top:54px}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px;gap:14px}
+.sh h2{font-size:24px;font-weight:900;display:flex;align-items:center;gap:10px;line-height:1.3}
+.sh h2 i{font-style:normal;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;font-size:20px;background:linear-gradient(135deg,#dff0ff,#ece4ff)}
+.sh p{font-size:13px;color:var(--sub)}
+.more{font-size:14px;font-weight:800;color:var(--p);white-space:nowrap}.more:hover{text-decoration:underline}
+.panel{background:#fff;border-radius:26px;box-shadow:var(--sh);padding:26px}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.card{display:block;background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);transition:transform .25s cubic-bezier(.3,.8,.3,1),box-shadow .25s;position:relative;border:1px solid #efeefa}
+.card:hover{transform:translateY(-6px);box-shadow:0 18px 34px -14px rgba(80,60,200,.4)}
+.th{position:relative;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden}
+.th:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.55),transparent 45%),repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0 14px,transparent 14px 28px)}
+.th span{position:relative;font-size:clamp(46px,5.4vw,64px);filter:drop-shadow(0 8px 8px rgba(0,0,0,.2));transition:transform .35s cubic-bezier(.3,1.6,.4,1)}
+.card:hover .th span{transform:scale(1.18) rotate(-6deg)}
+.cat{position:absolute;left:10px;top:10px;z-index:1;background:rgba(255,255,255,.92);border-radius:99px;font-size:11px;font-weight:800;padding:1px 10px;color:var(--p)}
+.nw{position:absolute;right:10px;top:10px;z-index:1;background:var(--pk);color:#fff;border-radius:99px;font-size:11px;font-weight:900;padding:1px 10px}
+.cb{padding:14px 16px 16px}
+.cb h3{font-size:15.5px;font-weight:800;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:46px}
+.cb p{font-size:12.5px;color:var(--sub);margin:4px 0 12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.6}
+.cm{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--sub);font-weight:700;border-top:1px dashed var(--line);padding-top:10px}
+.au{display:flex;align-items:center;gap:6px;min-width:0}.au b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#eee9ff;font-size:12px;flex:none}
+.au span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop{color:#ff5a8a;white-space:nowrap}
+/* featured */
+.feat{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+.fbig{display:grid;grid-template-columns:1.1fr 1fr;min-height:100%}
+.fbig .th{aspect-ratio:auto;min-height:260px}.fbig .th span{font-size:96px}
+.fbig .cb{padding:26px;display:flex;flex-direction:column;justify-content:center}
+.fbig h3{font-size:22px;-webkit-line-clamp:3}.fbig p{font-size:14px;-webkit-line-clamp:4;margin:8px 0 18px}
+.fside{display:grid;gap:14px}
+.row{display:flex;gap:14px;align-items:center;padding:12px;border-radius:var(--r);background:#fff;box-shadow:var(--sh);border:1px solid #efeefa;transition:transform .2s}
+.row:hover{transform:translateX(5px)}
+.row .th{width:78px;height:78px;aspect-ratio:1;border-radius:16px;flex:none}.row .th span{font-size:36px}
+.row h3{font-size:14.5px;line-height:1.5;font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row small{color:var(--sub);font-size:12px;font-weight:700}
+/* ranking */
+.rk{display:grid;grid-template-columns:1fr 1fr;gap:0 30px}
+.ri{display:flex;align-items:center;gap:14px;padding:13px 6px;border-bottom:1px solid var(--line);border-radius:14px;transition:background .2s}
+.ri:hover{background:#f7f4ff}
+.no{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#efecff;color:var(--p);flex:none;font-size:15px}
+.ri:nth-child(1) .no{background:linear-gradient(135deg,#ffe066,#ffb52e);color:#fff}
+.ri:nth-child(3) .no{background:linear-gradient(135deg,#d9e2ee,#aab7c8);color:#fff}
+.ri:nth-child(5) .no{background:linear-gradient(135deg,#f6c39a,#d98a4e);color:#fff}
+.ri .th{width:54px;height:54px;aspect-ratio:1;border-radius:14px;flex:none}.ri .th span{font-size:26px}
+.ri div.t{min-width:0;flex:1}.ri h3{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ri small{font-size:12px;color:var(--sub)}
+.tabs{display:flex;gap:6px;background:#fff;padding:5px;border-radius:99px;box-shadow:var(--sh)}
+.tabs button{padding:6px 16px;border-radius:99px;font-weight:800;font-size:13px;color:var(--sub);transition:.2s}
+.tabs button:first-child{background:linear-gradient(135deg,var(--b),var(--p));color:#fff}
+.tabs button:hover{background:#efeaff;color:var(--p)}.tabs button:first-child:hover{color:#fff}
+/* categories */
+.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.ct{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px;border-radius:var(--r);background:#fff;box-shadow:var(--sh);font-weight:800;font-size:14px;transition:.25s;border:1px solid #efeefa}
+.ct em{font-style:normal;font-size:34px;width:64px;height:64px;border-radius:22px;display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.6,.4,1)}
+.ct small{font-weight:700;color:var(--sub);font-size:11px}
+.ct:hover{transform:translateY(-5px);color:var(--p)}.ct:hover em{transform:scale(1.14) rotate(-8deg)}
+/* authors */
+.aus{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.ac{display:flex;gap:16px;background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--sh);border:1px solid #efeefa;transition:transform .25s}
+.ac:hover{transform:translateY(-4px)}
+.av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:32px;flex:none;box-shadow:0 0 0 4px #fff,0 0 0 6px #e3dcff}
+.ac h3{font-size:16px;font-weight:900;line-height:1.3}.ac .id{font-size:12px;color:var(--sub);font-weight:700}
+.ac p{font-size:12.5px;color:#555577;margin:6px 0;line-height:1.6}
+.st{display:flex;gap:14px;font-size:12px;font-weight:800;color:var(--p)}
+/* news + side */
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+.nl a{display:flex;gap:12px;align-items:baseline;padding:12px 4px;border-bottom:1px solid var(--line);font-size:14px;font-weight:700;border-radius:10px;transition:.2s}
+.nl a:hover{background:#f7f4ff;padding-left:12px}
+.nl time{color:var(--sub);font-size:12px;font-weight:700;flex:none}
+.nl b{font-size:10.5px;color:#fff;border-radius:99px;padding:0 9px;line-height:19px;flex:none}
+.mk{display:grid;gap:12px}
+.mkc{border-radius:22px;padding:24px;color:#fff;position:relative;overflow:hidden;box-shadow:0 18px 34px -16px rgba(80,50,200,.7)}
+.mkc em{position:absolute;right:-6px;bottom:-14px;font-size:86px;font-style:normal;opacity:.32;transform:rotate(-12deg)}
+.mkc h3{font-size:19px;font-weight:900}.mkc p{font-size:13px;margin:4px 0 14px;opacity:.95;max-width:78%}
+.mkc .btn{background:#fff;color:var(--p);height:38px}
+/* list */
+.fil{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:6px 15px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px #e5e0ff;font-weight:800;font-size:13px;transition:.2s}
+.chips button:first-child{background:var(--p);color:#fff;box-shadow:none}.chips button:hover{transform:translateY(-2px)}
+select{height:38px;border-radius:99px;border:2px solid #e5e0ff;padding:0 14px;font:inherit;font-size:13px;font-weight:700;background:#fff;color:var(--ink)}
+.pg{display:flex;justify-content:center;gap:8px;margin-top:30px}
+.pg button{min-width:42px;height:42px;border-radius:14px;background:#fff;box-shadow:var(--sh);font-weight:800;transition:.2s}
+.pg button:first-child{background:linear-gradient(135deg,var(--b),var(--p));color:#fff}.pg button:hover{transform:translateY(-3px)}
+/* footer */
+footer{margin-top:80px;background:#26264a;color:#d8d8f0;padding:56px 0 30px;position:relative}
+footer:before{content:"";position:absolute;left:0;right:0;top:-1px;height:10px;background:linear-gradient(90deg,var(--b),var(--p),var(--pk),var(--y))}
+.fg{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:34px}
+footer .logo{color:#fff;margin-bottom:12px}footer p{font-size:13px;line-height:1.8;color:#a9a9cc}
+footer h4{font-size:14px;color:#fff;margin-bottom:12px}
+footer li{list-style:none;margin:7px 0;font-size:13.5px}footer li a{color:#c9c9e6;transition:.2s}footer li a:hover{color:#fff;padding-left:5px}
+.sns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.sns a{height:40px;padding:0 15px;border-radius:99px;background:rgba(255,255,255,.09);display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:#fff;transition:.25s}
+.sns a:hover{background:#fff;color:var(--p);transform:translateY(-3px)}
+.cp{margin-top:36px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:#8d8db3;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+/* rick overlay */
+#rick{position:fixed;inset:0;z-index:99999;background:#000;display:none}
+#rick.on{display:block}
+#rick video{width:100%;height:100%;object-fit:contain;background:#000}
+#rend,#rerr{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:#fff;background:rgba(10,8,30,.88);padding:24px}
+#rend.on,#rerr.on{display:grid}
+#rend div,#rerr div{max-width:440px}
+#rend h2,#rerr h2{font-size:28px;margin-bottom:8px}#rend p,#rerr p{opacity:.85;margin-bottom:22px;font-size:15px}
+#rend img{width:84px;margin:0 auto 14px;border-radius:22px}
+#rclose{position:absolute;right:16px;top:16px;z-index:2;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:18px;backdrop-filter:blur(6px)}
+body.rolling #app{display:none}
+@media(max-width:1020px){nav.gn,.hs{display:none}.burger{display:block}.grid{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}.cats{grid-template-columns:repeat(3,1fr)}.aus,.two,.feat{grid-template-columns:1fr}.hg{grid-template-columns:1fr}.hv{display:none}.fg{grid-template-columns:1fr 1fr}.rk{grid-template-columns:1fr}}
+@media(max-width:620px){.hd{gap:8px}.logo{font-size:17px}.btn.b-line{display:none}.hero{padding:40px 0 70px}.fbig{grid-template-columns:1fr}.fbig .th{min-height:200px}.grid{gap:12px}.cb{padding:11px 12px 13px}.cb h3{font-size:14px;min-height:42px}.cb p{display:none}.cats{grid-template-columns:repeat(2,1fr)}.sh{flex-direction:column;align-items:flex-start}.bigs .btn{padding:0 18px}.panel{padding:16px}.fg{grid-template-columns:1fr}.tabs{align-self:stretch;overflow:auto}.nl a{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="load"><div class="lbox"><img class="lico" src="icon.png" alt=""><div class="lsh"></div><div class="lname">診断メーカーはてな</div><div class="lbar"><i id="lb"></i></div><div class="lmeta"><span id="lm">読み込み中…</span><span id="lp">0%</span></div></div></div>
+
+<div id="app">
+<div class="strip"><div class="w"><b>NEW</b><span>【12/5更新】「診断カードの背景テーマ」が10種類に増えました。冬の限定テーマもあります!</span></div></div>
+<header><div class="w hd">
+<a href="#" class="logo"><img src="icon.png" alt=""><div>診断メーカーはてな<small>SHINDAN MAKER HATENA</small></div></a>
+<nav class="gn"><a href="#">ホーム</a><a href="#">人気ランキング</a><a href="#">新着</a><a href="#">カテゴリー</a><a href="#">作り方ガイド</a></nav>
+<div class="sp"></div>
+<form class="hs" onsubmit="return false"><span>🔍</span><input type="search" placeholder="診断を検索"></form>
+<a href="#" class="btn b-line">ログイン</a><a href="#" class="btn b-fill">無料で新規登録</a>
+<button class="burger" aria-label="メニュー">☰</button>
+</div></header>
+
+<section class="hero"><div class="w hg">
+<div><h1>はてな?を、<br>楽しい診断に。</h1>
+<p>名前を入れるだけで結果が出る診断から、友だちと盛り上がる本格診断まで。誰でも無料で作って、遊んで、シェアできます。</p>
+<form class="bigs" onsubmit="return false"><input type="search" placeholder="キーワードや診断名で探す(例: 前世、性格、相性)" aria-label="検索"><button class="btn b-pk">検索</button></form>
+<div class="tags"><span>人気タグ:</span><a href="#">#前世診断</a><a href="#">#今日の運勢</a><a href="#">#相性</a><a href="#">#性格</a><a href="#">#推し活</a></div></div>
+<div class="hv">
+<a href="#" class="fl" style="left:6%;top:6%;--rt:-3deg"><em>🔮</em><div>前世診断<small>累計 482万回</small></div></a>
+<a href="#" class="fl" style="right:0;top:34%;animation-delay:-1.6s;--rt:3deg"><em>🍙</em><div>おにぎりの具診断<small>累計 215万回</small></div></a>
+<a href="#" class="fl" style="left:16%;bottom:0;animation-delay:-3s;--rt:-2deg"><em>🦊</em><div>動物タイプ診断<small>累計 366万回</small></div></a>
+</div></div></section>
+
+<main class="w">
+<section class="s" style="margin-top:0"><div class="sh"><h2><i>⭐</i>編集部のおすすめ</h2><a href="#" class="more">もっと見る ›</a></div><div class="feat" id="feat"></div></section>
+
+<section class="s"><div class="sh"><div><h2><i>👑</i>人気ランキング</h2><p>今週のプレイ数をもとに集計しています(毎日更新)</p></div>
+<div class="tabs"><button>週間</button><button>月間</button><button>総合</button></div></div>
+<div class="panel"><div class="rk" id="rk"></div></div></section>
+
+<section class="s"><div class="sh"><h2><i>🔥</i>人気の診断メーカー</h2><a href="#" class="more">もっと見る ›</a></div><div class="grid" id="pop"></div></section>
+
+<section class="s"><div class="sh"><h2><i>🆕</i>新着の診断メーカー</h2><a href="#" class="more">もっと見る ›</a></div><div class="grid" id="new"></div></section>
+
+<section class="s"><div class="sh"><h2><i>🗂️</i>ジャンル別カテゴリー</h2><a href="#" class="more">すべてのジャンル ›</a></div><div class="cats" id="cats"></div></section>
+
+<section class="s"><div class="sh"><h2><i>🎨</i>人気の作者</h2><a href="#" class="more">作者一覧 ›</a></div><div class="aus" id="aus"></div></section>
+
+<section class="s two">
+<div><div class="sh"><h2><i>📢</i>お知らせ</h2><a href="#" class="more">一覧 ›</a></div><div class="panel nl" id="nl"></div></div>
+<div><div class="sh"><h2><i>✨</i>あなたも作者に</h2></div><div class="mk">
+<div class="mkc" style="background:linear-gradient(135deg,#35b6ff,#6a5cff)"><em>📝</em><h3>診断メーカーを作る</h3><p>質問も結果もブラウザで簡単に作れます。</p><a href="#" class="btn">今すぐ作成</a></div>
+<div class="mkc" style="background:linear-gradient(135deg,#ff7ac8,#ff8a5c)"><em>🏆</em><h3>月間コンテスト開催中</h3><p>人気作は公式トップで特集されます。</p><a href="#" class="btn">応募する</a></div></div></div>
+</section>
+
+<section class="s"><div class="sh"><div><h2><i>📚</i>診断メーカー一覧</h2><p>全 12,480 件の診断メーカーから探せます</p></div></div>
+<div class="fil"><div class="chips"><button>すべて</button><button>性格</button><button>恋愛</button><button>運勢</button><button>動物</button><button>ごはん</button><button>ゲーム</button><button>名前</button></div><select aria-label="並び替え"><option>人気順</option><option>新着順</option><option>プレイ数順</option></select></div>
+<div class="grid" id="all"></div>
+<div class="pg"><button>1</button><button>2</button><button>3</button><button>4</button><button>…</button><button>520</button><button>›</button></div></section>
+</main>
+
+<footer><div class="w">
+<div class="fg">
+<div><a href="#" class="logo"><img src="icon.png" alt=""><div>診断メーカーはてな</div></a><p>「はてな?」から始まる、みんなの診断広場。<br>作って、遊んで、シェアしよう。</p>
+<div class="sns"><a href="#">▶ YouTube</a><a href="#">𝕏 X</a><a href="#">🦋 Bluesky</a><a href="#">📷 Instagram</a><a href="#">f Facebook</a></div></div>
+<div><h4>サービス</h4><ul><li><a href="#">診断メーカー一覧</a></li><li><a href="#">人気ランキング</a></li><li><a href="#">新着診断</a></li><li><a href="#">作り方ガイド</a></li></ul></div>
+<div><h4>サポート</h4><ul><li><a href="#">よくある質問</a></li><li><a href="#">お問い合わせ</a></li><li><a href="#">ガイドライン</a></li><li><a href="#">不具合報告</a></li></ul></div>
+<div><h4>運営情報</h4><ul><li><a href="#">利用規約</a></li><li><a href="#">プライバシーポリシー</a></li><li><a href="#">運営者情報</a></li><li><a href="#">広告掲載について</a></li></ul></div>
+</div>
+<div class="cp"><span>© 2026 診断メーカーはてな</span><span>※当サイトは架空のサービスです</span></div></div></footer>
+</div>
+
+<div id="rick" aria-live="polite">
+<video id="rv" playsinline preload="auto"><source src="rickroll.mp4" type="video/mp4"></video>
+<button id="rclose" aria-label="閉じる">✕</button>
+<div id="rend"><div><img src="icon.png" alt=""><h2>はてな?🤔</h2><p>……だまされましたね!<br>診断結果は「リックロールされた人」でした。</p><button class="btn b-fill" id="rhome">ホームに戻る</button></div></div>
+<div id="rerr"><div><h2>動画を読み込めません</h2><p>rickroll.mp4 が見つかりません。<br>index.html と同じフォルダに rickroll.mp4 を置いて、もう一度お試しください。</p><button class="btn b-fill" id="rhome2">ホームに戻る</button></div></div>
+</div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+/* ---- data ---- */
+var CAT={性格:[210,'🧠'],恋愛:[335,'💘'],運勢:[270,'🔮'],動物:[30,'🐾'],ごはん:[15,'🍙'],ゲーム:[250,'🎮'],名前:[190,'🏷️'],推し活:[320,'🎤'],仕事:[200,'💼'],ファンタジー:[280,'🧙'],学校:[45,'🎒'],"ネタ":[345,'🤣']};
+var M=[
+['🔮','前世診断 あなたは昔何者だった?','名前を入れるだけで、あなたの前世の姿と使命が明らかに。','月影ことり',4821034,'運勢',270],
+['🦊','動物タイプ診断','あなたの性格に一番近い動物は?友だちと結果を比べよう。','もふもふ工房',3660218,'動物',28],
+['🍙','おにぎりの具診断','今のあなたにぴったりな具材を診断します。','ごはん研究所',2154092,'ごはん',12],
+['💘','恋愛タイプ診断','あなたの恋のスタイルと、相性のいい人を診断。','ハートはてな',1930877,'恋愛',335],
+['🧙','異世界転生ジョブ診断','転生したらどんな職業?レア度つきで判定。','ルーン亭',1422001,'ファンタジー',282],
+['🌟','今日の運勢メーカー','毎日変わる運勢と、ラッキーアイテムを教えます。','月影ことり',1288730,'運勢',48],
+['🎮','ゲームキャラ適性診断','あなたに向いているゲームの役職は?','ピコ太郎侍',984552,'ゲーム',250],
+['💼','隠れた才能診断','自分でも気づいていない仕事の才能を発見。','キャリアはてな',872310,'仕事',200],
+['🐱','猫になったらどんな猫?','毛色・性格・口癖まで診断。','もふもふ工房',801944,'動物',20],
+['🎤','推しとの関係診断','あなたと推しの理想の関係性は?','オタク図書館',765432,'推し活',322],
+['🍜','今夜食べるべきごはん診断','迷ったらこれ。献立を一発で決めます。','ごはん研究所',690128,'ごはん',22],
+['🏷️','あなたの二つ名メーカー','かっこいい称号を自動で生成します。','ルーン亭',642870,'名前',190],
+['🎒','学生時代のあだ名診断','もし同級生だったら、どんなあだ名?','放課後研究会',588301,'学校',48],
+['🧠','深層心理タイプ診断','7つの質問で隠れた本音がわかる。','ハートはてな',533220,'性格',215],
+['🌈','オーラの色診断','あなたを包むオーラの色と意味を診断。','月影ことり',498112,'運勢',300],
+['🤣','ダメ人間度チェッカー','正直に答えるほど結果が刺さる。','ネタ職人ギコ',455990,'ネタ',350],
+['🐧','ペンギンのどの子?診断','群れの中でのあなたのポジションは?','もふもふ工房',410004,'動物',195],
+['🛡️','RPG勇者の素質診断','レベル・属性・装備をまとめて判定。','ピコ太郎侍',377020,'ゲーム',238],
+['☕','カフェ注文診断','あなたにぴったりな一杯と、席の好みは?','ごはん研究所',352771,'ごはん',30],
+['📖','物語の主人公タイプ診断','もし小説の主人公なら、どんな物語?','ルーン亭',320145,'ファンタジー',260],
+['💤','寝落ちタイプ診断','寝る前の行動からあなたの睡眠傾向を診断。','放課後研究会',299866,'性格',225],
+['🎁','誕生日プレゼント診断','相手にぴったりな贈り物をご提案。','ハートはてな',276540,'恋愛',345],
+['🪐','惑星タイプ診断','あなたに似た星はどれ?宇宙規模で診断。','月影ことり',251002,'運勢',255],
+['🍀','ラッキーカラー診断','今週あなたに幸運を運ぶ色は?','オタク図書館',233781,'運勢',140]
+];
+var AU=[['月影ことり','🌙','tsukikage','診断歴6年。占い風の診断が得意です。毎日更新中。',86,1280000,'#e5dcff'],['もふもふ工房','🐻','mofumofu','動物診断だけをひたすら作っています。かわいいは正義。',54,940000,'#ffe3ec'],['ごはん研究所','🍳','gohan_lab','今日のごはんに迷ったらここ。食べ物診断専門ラボ。',41,720000,'#fff0c9']];
+var NEWS=[['12/05','重要','#ff5a8a','年末年始のサーバーメンテナンスについて'],['12/03','機能','#2f8cff','診断カードの背景テーマが10種類に増えました'],['12/01','イベント','#8a5cff','【12月】冬の診断コンテストを開催します'],['11/27','機能','#2f8cff','診断結果の画像保存がより高画質になりました'],['11/20','お知らせ','#38b27b','ガイドラインを一部改定しました']];
+/* ---- helpers ---- */
+function fmt(n){return n>=10000?(Math.round(n/1000)/10)+'万':n.toLocaleString()}
+function bg(h){return 'background:linear-gradient(135deg,hsl('+h+',95%,72%),hsl('+(h+42)+',90%,62%))'}
+function card(m,i,isNew){return '<a href="#" class="card"><div class="th" style="'+bg(m[6])+'"><span>'+m[0]+'</span><i class="cat" style="font-style:normal">'+m[5]+'</i>'+(isNew?'<i class="nw" style="font-style:normal">NEW</i>':'')+'</div><div class="cb"><h3>'+m[1]+'</h3><p>'+m[2]+'</p><div class="cm"><div class="au"><b>'+m[3].charAt(0)+'</b><span>'+m[3]+'</span></div><span class="pop">♥ '+fmt(Math.round(m[4]/9))+'</span></div></div></a>'}
+function row(m){return '<a href="#" class="row"><div class="th" style="'+bg(m[6])+'"><span>'+m[0]+'</span></div><div><h3>'+m[1]+'</h3><small>'+m[3]+' ・ '+fmt(m[4])+'回</small></div></a>'}
+function rk(m,i){return '<a href="#" class="ri"><div class="no">'+(i+1)+'</div><div class="th" style="'+bg(m[6])+'"><span>'+m[0]+'</span></div><div class="t"><h3>'+m[1]+'</h3><small>'+m[3]+'</small></div><span class="pop" style="font-size:12px;font-weight:800">'+fmt(m[4])+'回</span></a>'}
+var f=M[0];
+$('#feat').innerHTML='<a href="#" class="card fbig"><div class="th" style="'+bg(f[6])+'"><span>'+f[0]+'</span><i class="cat" style="font-style:normal">'+f[5]+'</i></div><div class="cb"><h3>'+f[1]+'</h3><p>'+f[2]+' 累計'+fmt(f[4])+'回遊ばれた、はてな不動の人気診断です。</p><div class="cm" style="border:0;padding:0"><div class="au"><b>'+f[3].charAt(0)+'</b><span>'+f[3]+'</span></div><span class="btn b-fill" style="height:38px">診断してみる</span></div></div></a><div class="fside">'+[M[3],M[4],M[1]].map(row).join('')+'</div>';
+$('#rk').innerHTML=M.slice(0,10).map(rk).join('');
+$('#pop').innerHTML=M.slice(1,9).map(function(m,i){return card(m,i)}).join('');
+$('#new').innerHTML=M.slice(16,24).reverse().map(function(m){return card(m,0,true)}).join('');
+$('#all').innerHTML=M.slice(0,12).concat(M.slice(12,24)).map(function(m){return card(m)}).join('');
+var cs='';Object.keys(CAT).forEach(function(k,i){cs+='<a href="#" class="ct"><em style="'+bg(CAT[k][0])+'">'+CAT[k][1]+'</em>'+k+'<small>'+(Math.round((12-i)*137+310))+'件</small></a>'});$('#cats').innerHTML=cs;
+$('#aus').innerHTML=AU.map(function(a){return '<a href="#" class="ac"><div class="av" style="background:'+a[6]+'">'+a[1]+'</div><div><h3>'+a[0]+'</h3><div class="id">@'+a[2]+'</div><p>'+a[3]+'</p><div class="st"><span>作品 '+a[4]+'</span><span>プレイ '+fmt(a[5])+'</span></div></div></a>'}).join('');
+$('#nl').innerHTML=NEWS.map(function(n){return '<a href="#"><time>'+n[0]+'</time><b style="background:'+n[2]+'">'+n[1]+'</b><span>'+n[3]+'</span></a>'}).join('');
+
+/* ---- loading ---- */
+var msgs=['診断カードをシャッフル中…','はてな?を集めています…','ラッキーカラーを選んでいます…','結果ページを磨いています…','ぷよぷよを膨らませています…','前世のデータを読み込み中…'];
+var p=0,lm=$('#lm'),lp=$('#lp'),lb=$('#lb');lm.textContent=msgs[Math.floor(Math.random()*msgs.length)];
+var t0=Date.now(),D=1100,mi=0;
+(function step(){var r=Math.min(1,(Date.now()-t0)/D);p=Math.round((1-Math.pow(1-r,2))*100);lb.style.width=p+'%';lp.textContent=p+'%';
+if(Math.floor(r*3)!==mi){mi=Math.floor(r*3);lm.textContent=msgs[Math.floor(Math.random()*msgs.length)]}
+if(r<1)requestAnimationFrame(step);else{lm.textContent='準備完了!';setTimeout(function(){$('#load').classList.add('out')},180)}})();
+
+/* ---- rickroll ---- */
+var R=$('#rick'),V=$('#rv'),END=$('#rend'),ERR=$('#rerr'),playing=false;
+function fsOn(){var e=R.requestFullscreen||R.webkitRequestFullscreen;if(e){try{var x=e.call(R);if(x&&x.catch)x.catch(function(){})}catch(_){}}}
+function fsOff(){var d=document;if(d.fullscreenElement||d.webkitFullscreenElement){try{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(_){}}}
+function showErr(){END.classList.remove('on');ERR.classList.add('on')}
+function roll(){
+ if(playing)return;playing=true;
+ document.body.classList.add('rolling');R.classList.add('on');END.classList.remove('on');ERR.classList.remove('on');
+ fsOn();V.muted=false;V.volume=1;
+ try{V.currentTime=0}catch(_){}
+ var pr=V.play();
+ if(pr&&pr.catch)pr.catch(function(err){
+  if(err&&err.name==='NotAllowedError'){V.muted=true;V.play().catch(showErr)}else showErr()
+ });
+}
+function home(){
+ playing=false;V.pause();fsOff();R.classList.remove('on');END.classList.remove('on');ERR.classList.remove('on');
+ document.body.classList.remove('rolling');window.scrollTo(0,0);
+}
+V.addEventListener('ended',function(){fsOff();END.classList.add('on')});
+V.addEventListener('error',showErr,true);
+V.querySelector('source').addEventListener('error',showErr);
+$('#rhome').onclick=home;$('#rhome2').onclick=home;$('#rclose').onclick=home;
+/* 全クリックを一元管理(イベント委譲・キャプチャ) */
+document.addEventListener('click',function(e){
+ if(R.contains(e.target))return;
+ if(e.target.closest('#load'))return;
+ e.preventDefault();e.stopPropagation();roll();
+},true);
+/* 検索のEnter・フォーム送信・キーボード操作 */
+document.addEventListener('submit',function(e){if(!R.contains(e.target)){e.preventDefault();roll()}},true);
+document.addEventListener('keydown',function(e){
+ if(R.contains(e.target)||document.body.classList.contains('rolling'))return;
+ if(e.key==='Enter'&&e.target.closest&&e.target.closest('input,select,button,a')){e.preventDefault();roll()}
+},true);
+document.addEventListener('change',function(e){if(!R.contains(e.target)&&e.target.matches('select'))roll()},true);
+document.addEventListener('contextmenu',function(e){e.preventDefault()});
+})();
+</script>
+</body>
+</html>
